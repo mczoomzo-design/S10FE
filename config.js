@@ -14,7 +14,7 @@
    ⚠️ ต้องลงท้ายด้วย /exec เท่านั้น (ห้ามใช้ /dev)
 ============================================================ */
 
-const API_URL = 'PASTE_YOUR_GAS_WEB_APP_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxRUYESz9inDNAXq-Pyy7SANP5c8g1fWQPCD-2TkbW2OHPWZGRsGB4v0JeoQFbLltmUGw/exec';
 
 
 /* ===== ห้ามแก้ใต้บรรทัดนี้ ===== */
