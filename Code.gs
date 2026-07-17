@@ -85,6 +85,61 @@ function ss() {
 }
 
 /**
+ * เรียงลำดับรหัสนักเรียนแบบธรรมชาติ
+ * - เลขล้วน   -> 2, 10, 12345 (ไม่ใช่ 10, 12345, 2)
+ * - มีตัวอักษร -> S2, S102, S1001 (แยกส่วนตัวอักษร/ตัวเลขมาเทียบทีละท่อน)
+ */
+function cmpNo(a, b) {
+  const x = String(a).trim(), y = String(b).trim();
+  if (/^\d+$/.test(x) && /^\d+$/.test(y)) return Number(x) - Number(y);
+  // ตัดเป็นท่อนๆ: "S1001" -> ["S", "1001"]
+  const rx = /(\d+|\D+)/g;
+  const ax = x.match(rx) || [], ay = y.match(rx) || [];
+  for (let i = 0; i < Math.max(ax.length, ay.length); i++) {
+    const p = ax[i], q = ay[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const np = /^\d+$/.test(p), nq = /^\d+$/.test(q);
+    if (np && nq) {
+      const d = Number(p) - Number(q);
+      if (d !== 0) return d;
+    } else {
+      const c = p.localeCompare(q, 'th');
+      if (c !== 0) return c;
+    }
+  }
+  return 0;
+}
+
+/** อ่านข้อมูลทั้งชีตเป็น array ของ object โดยใช้แถวแรกเป็นชื่อคอลัมน์ */
+function sheetData(name) {
+  const sh = ss().getSheetByName(name);
+  if (!sh) throw new Error('ไม่พบชีต: ' + name + ' — กรุณารัน setupSheets');
+  const v = sh.getDataRange().getValues();
+  if (v.length < 2) return [];
+  const head = v[0].map(h => String(h).trim());
+  return v.slice(1).filter(r => String(r[0]).trim() !== '').map(r => {
+    const o = {};
+    head.forEach((h, i) => o[h] = r[i]);
+    return o;
+  });
+}
+
+/** แปลงค่าวันที่จากชีตเป็น yyyy-MM-dd */
+function fmtDate(d) {
+  if (!d) return '';
+  if (Object.prototype.toString.call(d) === '[object Date]')
+    return Utilities.formatDate(d, 'Asia/Bangkok', 'yyyy-MM-dd');
+  return String(d);
+}
+
+/** หาโฟลเดอร์ย่อยตามชื่อ — สร้างใหม่ถ้ายังไม่มี */
+function getFolder(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+/**
  * หาโฟลเดอร์เก็บรูป
  * - ถ้าผู้ดูแลตั้ง ROOT_FOLDER_ID เอง (เช่น โฟลเดอร์ที่แชร์มาจาก Gmail อื่น) -> ใช้อันนั้น
  * - ถ้ายังไม่ตั้ง -> สร้างในไดรฟ์ของบัญชีที่รันสคริปต์ให้อัตโนมัติ
@@ -165,17 +220,17 @@ function apiGetStudents(p) {
   const taken = {};
   sheetData(SHEET_RECORDS).forEach(r => {
     if (String(r['สถานะ']) !== ST_RETURNED)
-      taken[[r['ชั้น'], r['ห้อง'], r['เลขที่']].join('|')] = String(r['สถานะ']);
+      taken[[r['ชั้น'], r['ห้อง'], r['รหัสนักเรียน']].join('|')] = String(r['สถานะ']);
   });
   return { students: sheetData(SHEET_STUDENTS)
     .filter(s => String(s['ชั้น']).trim() === grade && String(s['ห้อง']).trim() === room)
     .map(s => ({
-      no: String(s['เลขที่']).trim(),
+      no: String(s['รหัสนักเรียน']).trim(),
       name: String(s['ชื่อ-สกุล']).trim(),
       teacher: String(s['ครูที่ปรึกษา']).trim(),
-      done: taken[[grade, room, String(s['เลขที่']).trim()].join('|')] || ''
+      done: taken[[grade, room, String(s['รหัสนักเรียน']).trim()].join('|')] || ''
     }))
-    .sort((a, b) => Number(a.no) - Number(b.no)) };
+    .sort((a, b) => cmpNo(a.no, b.no)) };
 }
 
 function apiGetFreeDevices() {
@@ -197,7 +252,7 @@ function apiSubmitReceipt(p) {
 
     const dup = recs.find(r =>
       String(r['ชั้น']) === p.grade && String(r['ห้อง']) === p.room &&
-      String(r['เลขที่']) === p.no && String(r['สถานะ']) !== ST_RETURNED);
+      String(r['รหัสนักเรียน']) === p.no && String(r['สถานะ']) !== ST_RETURNED);
     if (dup) throw new Error('นักเรียนคนนี้บันทึกไว้แล้ว (สถานะ: ' + dup['สถานะ'] + ')');
 
     let devUrl = '', conUrls = [], recvDate = '', device = '', status = ST_WAIVED;
@@ -212,7 +267,7 @@ function apiSubmitReceipt(p) {
       if (!p.contracts || p.contracts.length < 2) throw new Error('กรุณาแนบภาพสัญญาอย่างน้อย 2 หน้า');
       if (!p.receiveDate) throw new Error('กรุณาระบุวันที่รับเครื่อง');
 
-      const path = [p.grade, 'ห้อง ' + p.room, 'เลขที่ ' + p.no + ' - ' + p.name];
+      const path = [p.grade, 'ห้อง ' + p.room, 'รหัส ' + p.no + ' - ' + p.name];
       devUrl = saveImage(p.photo, path, 'รับเครื่อง.jpg');
       conUrls = p.contracts.map((c, i) => saveImage(c, path, 'สัญญา-' + (i + 1) + '.jpg'));
       recvDate = p.receiveDate;
@@ -256,7 +311,7 @@ function apiGetClassRoster(p) {
     .filter(x => String(x.r['ชั้น']) === t.grade && String(x.r['ห้อง']) === t.room)
     .map(x => ({
       row: x.row,
-      no: String(x.r['เลขที่']),
+      no: String(x.r['รหัสนักเรียน']),
       name: String(x.r['ชื่อ-สกุล']),
       device: String(x.r['เลขเครื่อง']),
       status: String(x.r['สถานะ']),
@@ -265,7 +320,7 @@ function apiGetClassRoster(p) {
       condition: String(x.r['สภาพเครื่อง'] || ''),
       damage: String(x.r['รายการชำรุด'] || '')
     }))
-    .sort((a, b) => Number(a.no) - Number(b.no)) };
+    .sort((a, b) => cmpNo(a.no, b.no)) };
 }
 
 function apiSubmitReturn(p) {
@@ -299,7 +354,7 @@ function apiSubmitReturn(p) {
 
     let url = '';
     if (p.photo)
-      url = saveImage(p.photo, [t.grade, 'ห้อง ' + t.room, 'เลขที่ ' + cur[3] + ' - ' + cur[4]], 'คืนเครื่อง.jpg');
+      url = saveImage(p.photo, [t.grade, 'ห้อง ' + t.room, 'รหัส ' + cur[3] + ' - ' + cur[4]], 'คืนเครื่อง.jpg');
 
     sh.getRange(row, 8).setValue(ST_RETURNED);
     sh.getRange(row, 12, 1, 6).setValues([[
@@ -365,7 +420,7 @@ function apiAdminRecords(p) {
   return { rows: sheetData(SHEET_RECORDS).map(r => ({
     ts: fmtDate(r['Timestamp']),
     grade: String(r['ชั้น']), room: String(r['ห้อง']),
-    no: String(r['เลขที่']), name: String(r['ชื่อ-สกุล']),
+    no: String(r['รหัสนักเรียน']), name: String(r['ชื่อ-สกุล']),
     teacher: String(r['ครูที่ปรึกษา']), device: String(r['เลขเครื่อง']),
     status: String(r['สถานะ']),
     receiveDate: fmtDate(r['วันที่รับ']),
@@ -467,10 +522,10 @@ function apiAdminSaveSettings(p) {
 function setupSheets() {
   const s = SpreadsheetApp.getActiveSpreadsheet();
   const defs = {
-    'Students': ['ชั้น', 'ห้อง', 'เลขที่', 'ชื่อ-สกุล', 'ครูที่ปรึกษา'],
+    'Students': ['ชั้น', 'ห้อง', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ครูที่ปรึกษา'],
     'Teachers': ['ชื่อครู', 'ชั้น', 'ห้อง', 'token', 'สถานะ'],
     'Devices':  ['เลขเครื่อง', 'หมายเหตุ'],
-    'Records':  ['Timestamp', 'ชั้น', 'ห้อง', 'เลขที่', 'ชื่อ-สกุล', 'ครูที่ปรึกษา',
+    'Records':  ['Timestamp', 'ชั้น', 'ห้อง', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ครูที่ปรึกษา',
       'เลขเครื่อง', 'สถานะ', 'วันที่รับ', 'ลิงก์ภาพรับเครื่อง', 'ลิงก์ภาพสัญญา',
       'วันที่คืน', 'สภาพเครื่อง', 'รายการชำรุด', 'หมายเหตุ', 'ลิงก์ภาพคืนเครื่อง',
       'ผู้รับคืน', 'เหตุผลสละสิทธิ์']
@@ -485,8 +540,8 @@ function setupSheets() {
 
   // ตัวอย่างข้อมูล — ให้เห็นรูปแบบที่ถูกต้อง ลบทิ้งได้เลย
   s.getSheetByName('Students').getRange(2, 1, 2, 5).setValues([
-    ['ม.4', '1', '1', 'ตัวอย่าง ชื่อนักเรียน', 'ตัวอย่าง ครูที่ปรึกษา'],
-    ['ม.4', '1', '2', 'ลบ 2 แถวนี้ทิ้งได้', 'ตัวอย่าง ครูที่ปรึกษา']
+    ['ม.4', '1', '12345', 'ตัวอย่าง ชื่อนักเรียน', 'ตัวอย่าง ครูที่ปรึกษา'],
+    ['ม.4', '1', '12346', 'ลบ 2 แถวนี้ทิ้งได้', 'ตัวอย่าง ครูที่ปรึกษา']
   ]);
   s.getSheetByName('Teachers').getRange(2, 1, 1, 5)
     .setValues([['ตัวอย่าง ครูที่ปรึกษา', 'ม.4', '1', '', 'ใช้งาน']]);
