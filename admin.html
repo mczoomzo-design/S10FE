@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ผู้ดูแลระบบ · S10 FE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="card login" style="margin:0">
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="hd-mark" style="margin:0 auto 10px"><i class="ti ti-shield-lock"></i></div>
+      <b style="font-size:17px;display:block">ผู้ดูแลระบบ</b>
+      <p style="font-size:12.5px;color:var(--slate-500)">ระบบรับ-คืนเครื่อง S10 FE</p>
+    </div>
+    <div style="margin-bottom:12px">
+      <label>ชื่อผู้ใช้</label>
+      <input type="text" id="u" autocomplete="username">
+    </div>
+    <div>
+      <label>รหัสผ่าน</label>
+      <input type="password" id="p" autocomplete="current-password">
+    </div>
+    <div id="lErr"></div>
+    <div class="btns">
+      <button class="b pri" id="go"><i class="ti ti-login"></i> เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <header class="hd">
+    <div class="hd-in">
+      <div class="hd-mark"><i class="ti ti-layout-dashboard"></i></div>
+      <div style="flex:1">
+        <h1>ภาพรวมระบบ</h1>
+        <p>รับ-คืนเครื่อง S10 FE</p>
+      </div>
+      <button class="sm" style="background:transparent;border-color:var(--slate-700);color:#fff" onclick="location.reload()">
+        <i class="ti ti-logout"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <div class="card">
+      <div class="step"><div class="step-n"><i class="ti ti-settings" style="font-size:12px"></i></div>
+        <div class="step-t">ตั้งค่าระบบ</div>
+        <button class="sm" id="setToggle" style="margin-left:auto">แสดง</button></div>
+      <div id="setPane" class="hide">
+        <div id="siteWarn"></div>
+        <div style="margin-bottom:12px">
+          <label>URL เว็บไซต์ (GitHub Pages)</label>
+          <input type="text" id="siteUrl" placeholder="https://user.github.io/s10fe">
+          <div class="hint">ใช้สร้างลิงก์ token ให้ครู — กรอกครั้งเดียว ระบบจำให้</div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label>โฟลเดอร์เก็บรูปภาพ</label>
+          <div id="folderNow" class="note info" style="margin-top:0;margin-bottom:8px"></div>
+          <input type="text" id="folderId" placeholder="วาง ID หรือ URL ของโฟลเดอร์ Drive">
+          <div class="hint">
+            เว้นว่าง = ใช้โฟลเดอร์เดิม · ถ้าจะย้ายไป Drive บัญชีอื่น ดูวิธีด้านล่าง
+          </div>
+          <details style="margin-top:8px">
+            <summary style="font-size:12.5px;color:var(--slate-500);cursor:pointer">
+              📖 วิธีย้ายไป Drive บัญชี Gmail อื่น
+            </summary>
+            <div style="font-size:12.5px;color:var(--slate-600);background:var(--slate-50);
+              padding:12px;border-radius:8px;margin-top:8px;line-height:1.8">
+              <b>1.</b> เข้า Gmail บัญชีปลายทาง → สร้างโฟลเดอร์ใน Drive<br>
+              <b>2.</b> คลิกขวาโฟลเดอร์ → <b>แชร์</b> → ใส่อีเมลนี้:
+              <div style="background:#fff;border:1px solid var(--slate-200);border-radius:6px;
+                padding:7px 10px;margin:6px 0;font-family:'IBM Plex Mono',monospace;
+                font-size:12px;word-break:break-all" id="scriptAcct">…</div>
+              <b>3.</b> เลือกสิทธิ์ <b style="color:var(--red)">ผู้แก้ไข (Editor)</b>
+              — ถ้าเลือก "ผู้อ่าน" ระบบจะอัปโหลดรูปไม่ได้<br>
+              <b>4.</b> เปิดโฟลเดอร์ → ก๊อป URL ทั้งอันมาวางในช่องด้านบน<br>
+              <b>5.</b> กดบันทึก — ระบบจะทดสอบเขียนไฟล์ให้อัตโนมัติ<br><br>
+              <span style="color:var(--slate-500)">
+                ℹ️ รูปเก่าจะยังอยู่ที่โฟลเดอร์เดิม ระบบไม่ย้ายให้ · รูปใหม่เท่านั้นที่ไปที่ใหม่
+              </span>
+            </div>
+          </details>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label>เปลี่ยนรหัสผ่านผู้ดูแล</label>
+          <input type="password" id="newPass" placeholder="เว้นว่างถ้าไม่เปลี่ยน" autocomplete="new-password">
+          <div class="hint">อย่างน้อย 8 ตัวอักษร</div>
+        </div>
+        <div id="setErr"></div>
+        <div class="btns" style="margin-top:0">
+          <button class="b pri" id="setSave"><i class="ti ti-device-floppy"></i> บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="step-n"><i class="ti ti-chart-bar" style="font-size:12px"></i></div>
+        <div class="step-t">สรุปทั้งโรงเรียน</div></div>
+      <div class="stats" id="tot"></div>
+      <div class="stats" id="tot2" style="margin-top:9px"></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="step-n"><i class="ti ti-school" style="font-size:12px"></i></div>
+        <div class="step-t">แยกตามชั้น / ห้อง</div></div>
+      <div class="tw-scroll">
+        <table>
+          <thead><tr><th>ชั้น</th><th>ห้อง</th><th>ทั้งหมด</th><th>ยังไม่ทำ</th><th>กำลังยืม</th><th>คืนแล้ว</th><th>สละสิทธิ์</th><th>ชำรุด</th><th>สูญหาย</th><th>Token</th></tr></thead>
+          <tbody id="roomTb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="step-n"><i class="ti ti-list" style="font-size:12px"></i></div>
+        <div class="step-t">รายการทั้งหมด</div>
+        <div class="step-s" id="rCnt"></div></div>
+
+      <div class="filters" style="margin-bottom:12px">
+        <div><label>ชั้น</label><select id="fg"><option value="">ทั้งหมด</option></select></div>
+        <div><label>ห้อง</label><select id="fr"><option value="">ทั้งหมด</option></select></div>
+        <div><label>สถานะ</label><select id="fs">
+          <option value="">ทั้งหมด</option>
+          <option>กำลังยืม</option><option>คืนแล้ว</option><option>สละสิทธิ์</option>
+          <option value="__d">ชำรุด</option><option value="__l">สูญหาย</option>
+        </select></div>
+        <button class="sm pri" id="exp"><i class="ti ti-download"></i> Export CSV</button>
+      </div>
+
+      <input type="text" id="fq" placeholder="ค้นหา ชื่อ / เลขเครื่อง / ครู" style="margin-bottom:12px">
+
+      <div class="tw-scroll">
+        <table>
+          <thead><tr><th>ชั้น/ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เลขเครื่อง</th><th>สถานะ</th><th>รับ</th><th>คืน</th><th>สภาพ</th><th>ไฟล์</th></tr></thead>
+          <tbody id="recTb"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

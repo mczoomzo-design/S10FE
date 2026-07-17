@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>บันทึกคืนเครื่อง S10 FE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-mark" style="background:var(--green)"><i class="ti ti-arrow-back-up"></i></div>
+    <div>
+      <h1>บันทึกการคืนเครื่อง</h1>
+      <p id="hdSub">กำลังตรวจสอบสิทธิ์…</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div id="loading" class="card"><div class="sk"></div><div class="sk" style="margin-top:9px"></div><div class="sk" style="margin-top:9px"></div></div>
+
+  <div id="denied" class="hide">
+    <div class="card" style="text-align:center;padding:36px 18px">
+      <i class="ti ti-lock-off" style="font-size:38px;color:var(--red)"></i>
+      <b style="font-size:17px;display:block;margin-top:10px">ลิงก์ไม่ถูกต้อง</b>
+      <p style="font-size:13.5px;color:var(--slate-500);margin-top:5px" id="deniedTxt"></p>
+    </div>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="card">
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="step">
+        <div class="step-n"><i class="ti ti-search" style="font-size:12px"></i></div>
+        <div class="step-t">รายชื่อนักเรียน</div>
+        <div class="step-s" id="cnt"></div>
+      </div>
+      <input type="text" id="q" placeholder="ค้นหา เลขที่ / ชื่อ / เลขเครื่อง" style="margin-bottom:12px">
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="grip"></div>
+    <div class="modal-h">
+      <b>บันทึกคืนเครื่อง</b>
+      <button id="close" aria-label="ปิด">×</button>
+    </div>
+
+    <div class="card" style="margin:0 0 14px;background:var(--slate-50);box-shadow:none;padding:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="row-n" id="mNo"></div>
+        <div class="row-m">
+          <b id="mName"></b>
+          <span id="mDev"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <label>วันที่คืน <span class="req">*</span></label>
+      <input type="date" id="rDate" class="mono">
+      <div class="hint" id="rThai"></div>
+    </div>
+
+    <label style="margin-bottom:8px">สภาพเครื่อง <span class="req">*</span></label>
+    <div class="radios" id="conds">
+      <label class="rad" data-v="ปกติ">
+        <input type="radio" name="cond" value="ปกติ">
+        <span><b>ปกติ ครบถ้วน</b><small>เครื่องและอุปกรณ์ครบ ใช้งานได้ปกติ</small></span>
+      </label>
+      <label class="rad" data-v="ชำรุด">
+        <input type="radio" name="cond" value="ชำรุด">
+        <span><b>ชำรุด</b><small>ระบุรายการและแนบภาพ</small></span>
+      </label>
+      <label class="rad" data-v="สูญหาย">
+        <input type="radio" name="cond" value="สูญหาย">
+        <span><b>สูญหาย</b><small>ไม่มีเครื่องคืน ต้องกรอกหมายเหตุ</small></span>
+      </label>
+    </div>
+
+    <div id="dmgPane" class="hide" style="margin-top:14px">
+      <label style="margin-bottom:8px">รายการชำรุด <span class="req">*</span> <span style="font-weight:400">(ติ๊กได้หลายข้อ)</span></label>
+      <div class="checks" id="dmgList"></div>
+      <div id="otherPane" class="hide" style="margin-top:9px">
+        <input type="text" id="dmgOther" placeholder="ระบุความชำรุดอื่นๆ">
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label>หมายเหตุ <span class="req hide" id="noteReq">*</span></label>
+      <textarea id="rNote" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+    </div>
+
+    <div style="margin-top:14px" id="upPane">
+      <label>ภาพถ่ายตอนคืน <span class="req hide" id="picReq">*</span></label>
+      <label class="up" id="upRet">
+        <i class="ti ti-camera"></i>
+        <b>แนบภาพ</b>
+        <span>แตะเพื่อถ่ายหรือเลือกไฟล์</span>
+        <div class="ring"><svg width="44" height="44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18"/></svg><b>0%</b></div>
+        <input type="file" accept="image/*" capture="environment" id="fRet">
+      </label>
+      <div class="bar hide" id="rBar"><i></i></div>
+      <div class="hint" id="rBarTxt" style="text-align:center"></div>
+      <div class="thumbs" id="rThumbs"></div>
+    </div>
+
+    <div id="mErr"></div>
+
+    <div class="btns">
+      <button class="b" id="cancel">ยกเลิก</button>
+      <button class="b pri" id="save"><i class="ti ti-check"></i> บันทึกคืน</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="return.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>รับเครื่อง S10 FE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-mark"><i class="ti ti-device-tablet"></i></div>
+    <div>
+      <h1>รับเครื่อง Samsung S10 FE</h1>
+      <p>โรงเรียนเลยอนุกูลวิทยา · ปีการศึกษา 2569</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="step"><div class="step-n">1</div><div class="step-t">ข้อมูลนักเรียน</div></div>
+    <div class="grid g3">
+      <div>
+        <label>ระดับชั้น <span class="req">*</span></label>
+        <select id="grade"><option value="">— เลือก —</option></select>
+      </div>
+      <div>
+        <label>ห้อง <span class="req">*</span></label>
+        <select id="room" disabled><option value="">— เลือก —</option></select>
+      </div>
+      <div>
+        <label>ชื่อนักเรียน <span class="req">*</span></label>
+        <select id="student" disabled><option value="">— เลือก —</option></select>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div>
+        <label>ครูที่ปรึกษา</label>
+        <input type="text" id="teacher" class="ro" readonly placeholder="เลือกนักเรียนก่อน">
+      </div>
+    </div>
+    <div id="dupWarn" class="note warn hide">
+      <i class="ti ti-alert-triangle"></i>
+      <div><b>นักเรียนคนนี้บันทึกไว้แล้ว</b><div id="dupTxt"></div></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="step"><div class="step-n">2</div><div class="step-t">สถานะการรับเครื่อง</div></div>
+    <div class="modes">
+      <div class="mode" data-mode="receive">
+        <i class="ti ti-device-tablet"></i><b>รับเครื่อง</b><span>แนบภาพ + สัญญา</span>
+      </div>
+      <div class="mode" data-mode="waive">
+        <i class="ti ti-ban"></i><b>ไม่รับเครื่อง</b><span>ยืนยันสละสิทธิ์</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIVE -->
+  <div id="paneRecv" class="hide">
+    <div class="card">
+      <div class="step"><div class="step-n">3</div><div class="step-t">เลขเครื่อง VPN</div></div>
+      <div class="grid g2">
+        <div>
+          <label>เลือกจากเครื่องว่าง <span class="req">*</span></label>
+          <select id="device" class="mono"><option value="">— เลือก —</option></select>
+          <div class="hint" id="devCount">กำลังโหลด…</div>
+        </div>
+        <div>
+          <label>วันที่รับเครื่อง <span class="req">*</span></label>
+          <input type="date" id="recvDate" class="mono">
+          <div class="hint" id="recvThai"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step">
+        <div class="step-n">4</div><div class="step-t">เอกสารแนบ</div>
+        <div class="step-s" id="upStat">0 / 2</div>
+      </div>
+      <div class="ups u2">
+        <label class="up" id="upPhoto">
+          <i class="ti ti-camera"></i>
+          <b>ภาพถ่ายรับเครื่อง</b>
+          <span>1 รูป · แตะเพื่อถ่าย</span>
+          <div class="ring"><svg width="44" height="44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18"/></svg><b>0%</b></div>
+          <input type="file" accept="image/*" capture="environment" id="fPhoto">
+        </label>
+        <label class="up" id="upCon">
+          <i class="ti ti-file-text"></i>
+          <b>ภาพสัญญา</b>
+          <span>2–3 หน้า</span>
+          <div class="ring"><svg width="44" height="44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18"/></svg><b>0%</b></div>
+          <input type="file" accept="image/*" multiple id="fCon">
+        </label>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="bar hide" id="bar"><i></i></div>
+      <div class="hint" id="barTxt" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <!-- WAIVE -->
+  <div id="paneWaive" class="hide">
+    <div class="card">
+      <div class="step"><div class="step-n">3</div><div class="step-t">ยืนยันการสละสิทธิ์</div></div>
+      <label class="chk big" id="waiveChk">
+        <input type="checkbox" id="waive">
+        <span>ข้าพเจ้ายืนยันว่าจะ<b>ไม่รับเครื่อง</b> Samsung S10 FE และขอสละสิทธิ์การยืมเครื่องในปีการศึกษานี้</span>
+      </label>
+      <div style="margin-top:12px">
+        <label>เหตุผล (ถ้ามี)</label>
+        <textarea id="waiveReason" placeholder="เช่น มีเครื่องส่วนตัวใช้อยู่แล้ว"></textarea>
+      </div>
+      <div class="note warn">
+        <i class="ti ti-info-circle"></i>
+        <div>เมื่อสละสิทธิ์แล้วจะไม่สามารถขอรับเครื่องภายหลังได้ หากต้องการแก้ไข ติดต่อครูที่ปรึกษา</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="errBox"></div>
+
+  <div class="btns" id="btns" style="display:none">
+    <button class="b pri" id="submit"><i class="ti ti-send"></i> ส่งข้อมูล</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="done" class="hide">
+    <div class="card" style="text-align:center;padding:34px 18px">
+      <div style="width:62px;height:62px;border-radius:50%;background:var(--green-bg);
+        display:grid;place-items:center;margin:0 auto 14px;animation:pop .45s cubic-bezier(.2,1.5,.4,1) both">
+        <i class="ti ti-check" style="font-size:30px;color:var(--green)"></i>
+      </div>
+      <b style="font-size:18px;display:block">บันทึกเรียบร้อย</b>
+      <p style="font-size:13.5px;color:var(--slate-500);margin-top:5px" id="doneTxt"></p>
+      <button class="b" style="margin-top:18px;max-width:220px;margin-inline:auto" onclick="location.reload()">
+        <i class="ti ti-plus"></i> บันทึกคนถัดไป
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
