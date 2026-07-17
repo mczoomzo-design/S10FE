@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 let MODE = '', PHOTO = null, CONTRACTS = [], BUSY = false;
+let FREE = [], USED = [], DEVICES_LOADED = false;
 
 // ---------- utils ----------
 function toast(msg, kind) {
@@ -223,6 +224,31 @@ $('#student').onchange = e => {
   clearErr();
 };
 
+/** ตรวจเลขเครื่องที่พิมพ์ แล้วบอกสถานะทันที */
+function checkDevice() {
+  const v = $('#device').value.trim();
+  const el = $('#devCount');
+  if (!v) {
+    el.textContent = FREE.length
+      ? 'เครื่องว่าง ' + FREE.length + ' เครื่อง — พิมพ์เองได้ถ้าไม่มีในรายการ'
+      : 'ยังไม่มีรายการเครื่องในระบบ — พิมพ์เลขเครื่องได้เลย';
+    el.style.color = '';
+    return;
+  }
+  const taken = USED.find(u => u.device.toLowerCase() === v.toLowerCase());
+  if (taken) {
+    el.textContent = '⚠ เครื่องนี้อยู่กับ ' + taken.name + ' (' + taken.grade + '/' + taken.room + ')';
+    el.style.color = 'var(--red)';
+  } else if (FREE.some(x => x.toLowerCase() === v.toLowerCase())) {
+    el.textContent = '✓ เครื่องว่าง พร้อมจ่าย';
+    el.style.color = 'var(--green)';
+  } else {
+    el.textContent = 'ℹ ไม่มีเลขนี้ในระบบ — จะบันทึกเป็นเครื่องใหม่';
+    el.style.color = 'var(--amber)';
+  }
+}
+$('#device').oninput = checkDevice;
+
 $('#recvDate').onchange = e => $('#recvThai').textContent = e.target.value ? 'พ.ศ. ' + thaiDate(e.target.value) : '';
 
 $$('.mode').forEach(m => m.onclick = async () => {
@@ -238,13 +264,20 @@ $$('.mode').forEach(m => m.onclick = async () => {
     ? '<i class="ti ti-ban"></i> ยืนยันสละสิทธิ์'
     : '<i class="ti ti-send"></i> ส่งข้อมูล';
 
-  if (MODE === 'receive' && $('#device').options.length <= 1) {
+  if (MODE === 'receive' && !DEVICES_LOADED) {
     try {
       const d = await api('getFreeDevices');
-      const s = $('#device');
-      d.devices.forEach(x => s.add(new Option(x, x)));
-      $('#devCount').textContent = 'เครื่องว่าง ' + d.devices.length + ' เครื่อง';
-    } catch (e) { $('#devCount').textContent = 'โหลดรายการเครื่องไม่สำเร็จ'; }
+      FREE = d.devices || [];
+      USED = d.used || [];
+      DEVICES_LOADED = true;
+      $('#devList').innerHTML = FREE.map(x => `<option value="${x}"></option>`).join('');
+      $('#devCount').textContent = FREE.length
+        ? 'เครื่องว่าง ' + FREE.length + ' เครื่อง — พิมพ์เองได้ถ้าไม่มีในรายการ'
+        : 'ยังไม่มีรายการเครื่องในระบบ — พิมพ์เลขเครื่องได้เลย';
+      checkDevice();
+    } catch (e) {
+      $('#devCount').textContent = 'โหลดรายการไม่สำเร็จ — พิมพ์เลขเครื่องเองได้';
+    }
   }
 });
 
@@ -263,11 +296,12 @@ $('#submit').onclick = async () => {
   const p = { grade, room, no, name: st.name, teacher: st.teacher, mode: MODE };
 
   if (MODE === 'receive') {
-    if (!$('#device').value) return showErr('กรุณาเลือกเลขเครื่อง VPN');
+    const dev = $('#device').value.trim();
+    if (!dev) return showErr('กรุณาระบุเลขเครื่อง VPN');
     if (!PHOTO) return showErr('กรุณาแนบภาพถ่ายรับเครื่อง 1 รูป');
     if (CONTRACTS.length < 2) return showErr('กรุณาแนบภาพสัญญา 2–3 หน้า');
     if (!$('#recvDate').value) return showErr('กรุณาระบุวันที่รับเครื่อง');
-    p.device = $('#device').value;
+    p.device = dev;
     p.photo = PHOTO;
     p.contracts = CONTRACTS;
     p.receiveDate = $('#recvDate').value;

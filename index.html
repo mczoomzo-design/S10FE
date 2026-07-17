@@ -69,8 +69,10 @@
       <div class="step"><div class="step-n">3</div><div class="step-t">เลขเครื่อง VPN</div></div>
       <div class="grid g2">
         <div>
-          <label>เลือกจากเครื่องว่าง <span class="req">*</span></label>
-          <select id="device" class="mono"><option value="">— เลือก —</option></select>
+          <label>เลขเครื่อง VPN <span class="req">*</span></label>
+          <input type="text" id="device" class="mono" list="devList"
+                 placeholder="พิมพ์หรือเลือกจากรายการ" autocomplete="off">
+          <datalist id="devList"></datalist>
           <div class="hint" id="devCount">กำลังโหลด…</div>
         </div>
         <div>
