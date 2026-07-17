@@ -189,9 +189,9 @@ button.sm:disabled{opacity:.4}
 .row{display:flex;align-items:center;gap:11px;padding:12px;border:1.5px solid var(--slate-200);
   border-radius:9px;background:#fff;animation:rise .3s both}
 .row.dim{opacity:.6;background:var(--slate-50)}
-.row-n{width:30px;height:30px;border-radius:7px;background:var(--slate-100);
+.row-n{min-width:30px;height:30px;padding:0 7px;border-radius:7px;background:var(--slate-100);
   display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;
-  font-family:'IBM Plex Mono',monospace}
+  font-family:'IBM Plex Mono',monospace;white-space:nowrap;letter-spacing:-.01em}
 .row-m{flex:1;min-width:0}
 .row-m b{display:block;font-size:14px;font-weight:600;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}

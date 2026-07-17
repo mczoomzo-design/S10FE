@@ -207,7 +207,7 @@ $('#room').onchange = async e => {
     STUDENTS = d.students;
     s.innerHTML = '<option value="">— เลือก —</option>';
     STUDENTS.forEach(x => {
-      const o = new Option(`เลขที่ ${x.no} — ${x.name}${x.done ? ' (' + x.done + ')' : ''}`, x.no);
+      const o = new Option(`${x.no} — ${x.name}${x.done ? ' (' + x.done + ')' : ''}`, x.no);
       if (x.done) o.disabled = true;
       s.add(o);
     });
